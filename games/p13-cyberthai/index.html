@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Runner เติมคำไทย</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .lvcard .lvfield{height:clamp(300px,calc(100vh - 235px),620px);background:#0b1033}
+  .lvfield canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .word{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:14px;padding:4px 22px;border-radius:20px;background:#fff;border:var(--b);box-shadow:var(--pop);font:500 52px/1.5 'Mitr',sans-serif;white-space:nowrap;pointer-events:none}
+  .word .e{font-size:50px;line-height:1.2}
+  .word .bl{display:inline-block;min-width:46px;margin:0 3px;padding:0 6px;border:4px dashed #E0218A;border-radius:12px;color:#E0218A;line-height:1.1;text-align:center}
+  .word.ok{background:var(--ok-soft);animation:pop .4s}
+  .key{display:inline-block;padding:1px 12px;border-radius:10px;background:#fff;border:2px solid var(--ink);border-bottom-width:5px;font:600 18px/1.4 'Mitr',Arial,sans-serif}
+  .pad{display:none;position:absolute;left:12px;right:12px;bottom:10px;z-index:4;justify-content:space-between;pointer-events:none}
+  .pad div{display:flex;gap:10px}
+  .pad button{pointer-events:auto;touch-action:none;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.75);border:var(--b);font-size:32px}
+  @media (pointer:coarse){.pad{display:flex}}
+  @media (max-width:560px){.word{font-size:36px;padding:2px 12px}.word .e{font-size:34px}.pad button{width:60px;height:60px}}
+</style>
+</head>
+<body>
+<script src="../kit/kit.js"></script>
+<script src="../kit/levels.js"></script>
+<script>
+/* ภาษาไทย ป.1–ป.3 · วิ่ง กระโดด โหม่งบล็อกตัวอักษร เติมคำให้ถูก — ไม่เก็บข้อมูลผู้เล่น */
+(function () {
+  const { $, $$, shuffle } = KIT;
+  // [ภาพ, ส่วนหน้า, คำตอบ, ส่วนหลัง, ตัวหลอก, ตัวหลอก]
+  const INITIAL = [['🐸', '', 'ก', 'บ', 'ด', 'น'], ['🐜', '', 'ม', 'ด', 'ก', 'ร'], ['🐦', '', 'น', 'ก', 'ต', 'ม'], ['⭐', '', 'ด', 'าว', 'ข', 'ก'], ['👁️', '', 'ต', 'า', 'ม', 'ก'], ['🐟', '', 'ป', 'ลา', 'บ', 'ค'], ['🚗', '', 'ร', 'ถ', 'ง', 'ม']];
+  const FINAL = [['🐵', 'ลิ', 'ง', '', 'น', 'ก'], ['🐱', 'แม', 'ว', '', 'ง', 'น'], ['🐮', 'วั', 'ว', '', 'น', 'ด'], ['🏠', 'บ้า', 'น', '', 'ง', 'ม'], ['⭐', 'ดา', 'ว', '', 'น', 'บ'], ['🥛', 'น', 'ม', '', 'ก', 'บ'], ['🦷', 'ฟั', 'น', '', 'ง', 'ก'], ['👄', 'ปา', 'ก', '', 'น', 'ม'], ['🐘', 'ช้า', 'ง', '', 'น', 'ม']];
+  const VOWEL = [['👁️', 'ต', 'า', '', 'ี', 'ู'], ['🦀', 'ป', 'ู', '', 'า', 'ี'], ['🐍', 'ง', 'ู', '', 'า', 'ี'], ['🐻', 'หม', 'ี', '', 'า', 'ู'], ['🐵', 'ล', 'ิ', 'ง', 'ุ', 'า'], ['🐢', '', 'เ', 'ต่า', 'แ', 'โ'], ['🐱', '', 'แ', 'มว', 'เ', 'โ'], ['🐔', '', 'ไ', 'ก่', 'เ', 'แ'], ['🐟', 'ปล', 'า', '', 'ี', 'ู'], ['👂', 'ห', 'ู', '', 'ี', 'า']];
+  const TONE = [['🐔', 'ไก', '่', '', '้', '๊'], ['🥚', 'ไข', '่', '', '้', '๊'], ['🏠', 'บ', '้', 'าน', '่', '๊'], ['🐘', 'ช', '้', 'าง', '่', '๋'], ['🐢', 'เต', '่', 'า', '้', '๋'], ['👕', 'เสื', '้', 'อ', '่', '๊'], ['🍚', 'ข', '้', 'าว', '่', '๊'], ['🐴', 'ม', '้', 'า', '่', '๊']];
+  const LONG = [['🍌', 'กล้ว', 'ย', '', 'ง', 'น'], ['🍉', 'แตง', 'โ', 'ม', 'เ', 'แ'], ['🐰', 'กระต่า', 'ย', '', 'น', 'ว'], ['🐊', 'จระเข', '้', '', '่', '๊'], ['🌻', 'ดอกไม', '้', '', '่', '๊'], ['✏️', 'ดิน', 'ส', 'อ', 'ก', 'ม'], ['🦋', 'ผีเสื้', 'อ', '', 'ง', 'น'], ['👟', 'รองเท', '้', 'า', '่', '๋'], ['📚', 'หนังสื', 'อ', '', 'น', 'ม'], ['☂️', 'ร', '่', 'ม', '้', '๊']];
+  const vis = (t) => (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(t) ? '\u25CC' + t : t);
+
+  const THEME = [
+    { a: '#14206b', b: '#5a4fd6', far: '#22318c', near: '#1a2570', g: '#27d3c3', d: '#1b2a6b' },
+    { a: '#07344a', b: '#1c9a8b', far: '#0c5464', near: '#094457', g: '#8be04e', d: '#123c4a' },
+    { a: '#3d1160', b: '#e0567f', far: '#5a1c78', near: '#481566', g: '#ffc93c', d: '#4a1a63' },
+    { a: '#5b1b2e', b: '#ff9f45', far: '#7d2a3c', near: '#682032', g: '#ff6f91', d: '#56203a' },
+    { a: '#060a24', b: '#2b2f86', far: '#141a52', near: '#0e1340', g: '#8b6cff', d: '#1a1d55' },
+  ];
+  const H = 480, T = 48, GY = H - 2 * T, G = 2100, JUMP = 780, RUN = 235;
+
+  /* ---------- สร้างฉาก ---------- */
+  function build(lv, words) {
+    const w = { solid: [], one: [], pits: [], coins: [], foes: [], blocks: [], gates: [], len: 0 }; let x = 6 * T;
+    const coin = (cx, cy) => w.coins.push({ x: cx, y: cy });
+    const foe = (fx, a, b) => w.foes.push({ x: fx, a, b, v: 48 + lv * 9 });
+    words.forEach((wd, i) => {
+      const s = x, kind = i === 0 ? 'walk' : ['pit', 'plat', 'step', 'foe'][(lv + i) % 4];
+      if (kind === 'walk') for (let k = 0; k < 4; k++) coin(s + (1 + k * 1.4) * T, GY - 26);
+      if (kind === 'pit') { const a = s + 4 * T; w.pits.push([a, a + 2 * T]); [-0.2, 1, 2.2].forEach((k, n) => coin(a + k * T, GY - (n === 1 ? 135 : 100))); if (lv > 1) { const b = s + 9 * T; w.pits.push([b, b + 2 * T]); coin(b + T, GY - 135); } }
+      if (kind === 'plat') { w.one.push({ x: s + 3 * T, y: GY - 2.2 * T, w: 3 * T }, { x: s + 7.5 * T, y: GY - 2.2 * T, w: 3 * T }); [3.5, 4.5, 5.5, 8, 9, 10].forEach((k) => coin(s + k * T, GY - 2.2 * T - 26)); if (lv) foe(s + 6 * T, s + 3 * T, s + 10 * T); }
+      if (kind === 'step') { [[4, 1], [5, 2], [6, 2], [7, 1]].forEach(([k, h]) => w.solid.push({ x: s + k * T, y: GY - h * T, w: T, h: h * T, crate: h })); [5.5, 6.5].forEach((k) => coin(s + k * T, GY - 2 * T - 26)); if (lv > 1) foe(s + 10 * T, s + 8.6 * T, s + 12 * T); }
+      if (kind === 'foe') { foe(s + 7 * T, s + 4 * T, s + 10 * T); if (lv > 2) foe(s + 10 * T, s + 8 * T, s + 12 * T); [5, 6, 7].forEach((k) => coin(s + k * T, GY - 110)); }
+      x = s + (kind === 'walk' ? 8 : 13) * T;
+      shuffle([wd[2], wd[4], wd[5]]).forEach((ch, k) => w.blocks.push({ x: x + k * 2.6 * T, y: GY - 192, w: 66, h: 60, ch, i, ok: ch === wd[2], off: false, t: 0 }));
+      x += 8.6 * T; w.gates.push({ x, w: 22, i, open: 0 }); x += 3 * T;
+    });
+    w.goal = x + 3 * T; w.len = w.goal + 5 * T;
+    let gx = -400; w.pits.sort((a, b) => a[0] - b[0]).concat([[w.len + 900, 0]]).forEach(([a, b]) => { w.solid.push({ x: gx, y: GY, w: a - gx, h: 300, ground: true }); gx = b; });
+    return w;
+  }
+
+  function level(lv, bank) {
+    return (c) => {
+      const words = shuffle(bank).slice(0, 5), W = build(lv, words), th = THEME[lv]; c.goal(6);
+      c.field.innerHTML = '<canvas aria-label="ฉากเกม"></canvas><div class="word" aria-live="polite"></div><div class="pad"><div><button data-k="left" aria-label="ซ้าย">◀</button><button data-k="right" aria-label="ขวา">▶</button></div><button data-k="jump" aria-label="กระโดด">⤴</button></div>';
+      const cv = $('canvas', c.field), g = cv.getContext('2d'), hud = $('.word', c.field);
+      const P = { x: 90, y: GY - 46, w: 32, h: 46, vx: 0, vy: 0, on: false, face: 1, coy: 0, buf: 0, inv: 0, safe: 90, run: 0, won: 0 };
+      const held = { left: false, right: false }; let cur = 0, cam = 0, time = 0, acc = 0; const bits = [];
+      cv._game = { W, P, held, get cur() { return cur; } };
+      const show = () => { const w = words[cur]; hud.className = 'word'; hud.innerHTML = w ? `<span class="e">${w[0]}</span><span>${w[1]}<span class="bl">?</span>${w[3]}</span>` : '<span class="e">🚀</span><span style="font-size:32px">ไปขึ้นจรวดเลย!</span>'; };
+      show();
+      const burst = (x, y, col, n) => { for (let k = 0; k < n; k++) bits.push({ x, y, vx: (Math.random() - 0.5) * 380, vy: -Math.random() * 380, t: 0.6, col }); };
+
+      const MAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump' };
+      const press = (k) => { if (k === 'jump') P.buf = 0.13; else held[k] = true; };
+      c.on(window, 'keydown', (e) => { const k = MAP[e.code]; if (!k || e.ctrlKey || e.altKey || e.metaKey) return; e.preventDefault(); if (!e.repeat) press(k); });
+      c.on(window, 'keyup', (e) => { const k = MAP[e.code]; if (k && k !== 'jump') held[k] = false; });
+      c.on(window, 'blur', () => { held.left = held.right = false; });
+      $$('.pad button', c.field).forEach((b) => { const k = b.dataset.k; c.on(b, 'pointerdown', (e) => { e.preventDefault(); press(k); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => c.on(b, t, () => { if (k !== 'jump') held[k] = false; })); });
+
+      function bump(b) {
+        b.t = 0.18; if (b.off || b.i !== cur || W.gates[cur].open) return KIT.sfx.step();
+        if (b.ok) {
+          const w = words[cur]; W.blocks.forEach((x) => { if (x.i === cur && x !== b) x.off = true; }); b.done = true; W.gates[cur].open = 0.01;
+          hud.className = 'word ok'; hud.innerHTML = `<span class="e">${w[0]}</span><span>${w[1] + w[2] + w[3]}</span><span class="e">✅</span>`;
+          burst(b.x + 33, b.y + 30, '#FFC93C', 18); c.hit();
+        } else { b.off = true; burst(b.x + 33, b.y + 30, '#FF5C5C', 10); c.miss('ยังไม่ใช่ ลองตัวอื่นนะ'); }
+      }
+      const hurt = (toSafe) => { KIT.sfx.no(); P.inv = 1.4; if (toSafe) { P.x = P.safe; P.y = GY - 90; P.vx = P.vy = 0; } else { P.vy = -380; P.push = 0.22; } };
+      const lap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+
+      function step(dt) {
+        time += dt; P.inv = Math.max(0, P.inv - dt); P.buf -= dt; P.coy -= dt; P.push = Math.max(0, (P.push || 0) - dt);
+        const dir = P.won ? 0 : (held.right ? 1 : 0) - (held.left ? 1 : 0); if (dir) P.face = dir;
+        P.vx = P.push ? -P.face * 200 : P.vx + (dir * RUN - P.vx) * Math.min(1, dt * 14);
+        if (P.buf > 0 && P.coy > 0 && !P.won) { P.vy = -JUMP; P.buf = P.coy = 0; KIT.sfx.step(); }
+        const walls = W.solid.concat(W.blocks, W.gates.filter((q) => q.open < 1).map((q) => ({ x: q.x, y: -2000, w: q.w, h: 2000 + GY })));
+        P.x = Math.max(0, P.x + P.vx * dt);
+        walls.forEach((s) => { if (lap(P, s)) { if (P.vx > 0) P.x = s.x - P.w; else if (P.vx < 0) P.x = s.x + s.w; P.vx = 0; } });
+        const oy = P.y; P.vy = Math.min(900, P.vy + G * dt); P.y += P.vy * dt; P.on = false; let top = null;
+        walls.forEach((s) => { if (!lap(P, s)) return; if (P.vy > 0) { P.y = s.y - P.h; P.vy = 0; P.on = true; } else if (P.vy < 0) { P.y = s.y + s.h; P.vy = 0; if (s.ch) top = s; } });
+        W.one.forEach((s) => { if (P.vy > 0 && oy + P.h <= s.y + 1 && P.y + P.h >= s.y && P.x + P.w > s.x && P.x < s.x + s.w) { P.y = s.y - P.h; P.vy = 0; P.on = true; } });
+        if (top) bump(top);
+        if (P.on) { P.coy = 0.1; P.run += Math.abs(P.vx) * dt; if (P.y > GY - P.h - 2 && !W.pits.some(([a, b]) => P.x + P.w > a - 40 && P.x < b + 20)) P.safe = P.x; }
+        if (P.y > H + 80) hurt(true);
+        W.coins.forEach((o) => { if (!o.got && Math.abs(o.x - P.x - 16) < 30 && Math.abs(o.y - P.y - 23) < 38) { o.got = true; KIT.addScore(1); KIT.sfx.tap(); burst(o.x, o.y, '#FFE27A', 5); } });
+        W.foes.forEach((f) => {
+          if (f.dead) return; f.x += f.v * dt; if (f.x < f.a || f.x > f.b) { f.v *= -1; f.x = Math.max(f.a, Math.min(f.b, f.x)); }
+          if (!lap(P, { x: f.x - 18, y: GY - 34, w: 36, h: 34 })) return;
+          if (P.vy > 60 && P.y + P.h < GY - 6) { f.dead = true; P.vy = -480; KIT.addScore(3); KIT.sfx.ok(); burst(f.x, GY - 18, '#F06BC9', 14); } else if (!P.inv) hurt(false);
+        });
+        W.gates.forEach((q) => { if (q.open && q.open < 1) q.open = Math.min(1, q.open + dt * 2.2); });
+        if (W.gates[cur] && P.x > W.gates[cur].x + 26) { cur++; show(); }
+        if (!P.won && P.x > W.goal - 10) { P.won = 0.01; hud.style.display = 'none'; c.hit(); }
+        if (P.won) P.won += dt;
+        W.blocks.forEach((b) => { b.t = Math.max(0, b.t - dt); });
+        for (let k = bits.length - 1; k >= 0; k--) { const b = bits[k]; b.t -= dt; b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.t <= 0) bits.splice(k, 1); }
+      }
+
+      /* ---------- วาด ---------- */
+      const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+      function hero() {
+        const x = P.x + 16, y = P.y, a = P.on ? Math.sin(P.run / 11) * 7 * Math.min(1, Math.abs(P.vx) / 60) : 6;
+        g.save(); g.translate(x, y); g.scale(P.face, 1); if (P.inv && Math.floor(time * 12) % 2) g.globalAlpha = 0.35;
+        g.lineWidth = 3; g.strokeStyle = '#0d1440';
+        g.fillStyle = '#FF9F45'; rr(-11 + a, 36, 11, 10, 4); g.fill(); g.stroke(); rr(1 - a, 36, 11, 10, 4); g.fill(); g.stroke();
+        g.fillStyle = '#E8F0FF'; rr(-13, 22, 26, 17, 7); g.fill(); g.stroke(); g.fillStyle = '#27d3c3'; g.beginPath(); g.arc(2, 30, 4, 0, 7); g.fill();
+        g.fillStyle = '#fff'; rr(-18, -2, 36, 26, 11); g.fill(); g.stroke(); g.fillStyle = '#14206b'; rr(-10, 4, 27, 14, 7); g.fill();
+        g.fillStyle = '#5ff5ff'; g.fillRect(-2, 7, 4, 8); g.fillRect(8, 7, 4, 8);
+        g.beginPath(); g.moveTo(-6, -2); g.lineTo(-10, -11); g.stroke(); g.fillStyle = '#FF4FA3'; g.beginPath(); g.arc(-10, -13, 4.5, 0, 7); g.fill(); g.stroke(); g.restore();
+      }
+      function bug(f) {
+        const y = GY - 18 + Math.sin(time * 9 + f.a) * 2; g.save(); g.translate(f.x, y); g.strokeStyle = '#3a0b45'; g.lineWidth = 3; g.fillStyle = '#C44BE0';
+        for (let k = 0; k < 8; k++) { g.save(); g.rotate(k * Math.PI / 4 + time); g.beginPath(); g.moveTo(0, -13); g.lineTo(0, -20); g.stroke(); g.restore(); }
+        g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#fff'; [-5, 5].forEach((e) => { g.beginPath(); g.arc(e, -2, 4.5, 0, 7); g.fill(); }); g.fillStyle = '#000'; [-5, 5].forEach((e) => { g.beginPath(); g.arc(e + Math.sign(f.v), -1, 2, 0, 7); g.fill(); }); g.restore();
+      }
+      const sky = [...Array(40)].map(() => [Math.random(), Math.random() * 0.6]);
+      function draw() {
+        const dpr = Math.min(2, window.devicePixelRatio || 1), cw = Math.round(cv.clientWidth * dpr), chh = Math.round(cv.clientHeight * dpr); if (!cw || !chh) return;
+        if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; }
+        const S = chh / H, VW = cw / S; cam += (Math.max(0, Math.min(W.len - VW, P.x - VW * 0.36)) - cam) * 0.16;
+        g.setTransform(S, 0, 0, S, 0, 0); const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, th.a); gr.addColorStop(1, th.b); g.fillStyle = gr; g.fillRect(0, 0, VW, H);
+        g.fillStyle = 'rgba(255,255,255,.55)'; sky.forEach(([a, b]) => g.fillRect(a * VW, b * H, 2.5, 2.5));
+        [[0.2, th.far, 110, 150], [0.45, th.near, 84, 90]].forEach(([r, col, bw, base], n) => { const o = cam * r; for (let k = Math.floor(o / bw) - 1; k * bw - o < VW; k++) { const h = base + ((k * 73 + n * 31) % 5 + 5) % 5 * 24, bx = k * bw - o; g.fillStyle = col; g.fillRect(bx, GY - h, bw - 10, h); g.fillStyle = 'rgba(255,240,170,.22)'; for (let r2 = 0; r2 < h / 30 - 1; r2++) for (let q = 0; q < 3; q++) if ((k * 7 + r2 * 3 + q * 5) % 3) g.fillRect(bx + 12 + q * (bw - 30) / 3, GY - h + 12 + r2 * 28, 10, 12); } });
+        g.translate(-cam, 0);
+        W.solid.forEach((s) => {
+          if (s.x > cam + VW || s.x + s.w < cam) return;
+          if (s.ground) { g.fillStyle = th.d; g.fillRect(s.x, s.y, s.w, 100); g.fillStyle = th.g; g.fillRect(s.x, s.y, s.w, 11); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 2; const a = Math.max(s.x, Math.floor(cam / T) * T); for (let x = Math.ceil(a / T) * T; x < Math.min(s.x + s.w, cam + VW); x += T) { g.strokeRect(x, s.y + 11, T, 42); } }
+          else for (let k = 0; k < s.crate; k++) { g.fillStyle = '#7f8fd8'; rr(s.x + 1, s.y + k * T + 1, T - 2, T - 2, 7); g.fill(); g.strokeStyle = '#0d1440'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#27d3c3'; g.fillRect(s.x + 11, s.y + k * T + 12, 16, 5); g.fillStyle = '#FFC93C'; g.fillRect(s.x + 11, s.y + k * T + 24, 26, 5); }
+        });
+        W.pits.forEach(([a, b]) => { g.fillStyle = '#05071a'; g.fillRect(a, GY + 14, b - a, 100); g.fillStyle = '#FF5C5C'; for (let x = a; x < b - 4; x += 16) { g.beginPath(); g.moveTo(x, H); g.lineTo(x + 8, H - 24); g.lineTo(x + 16, H); g.fill(); } });
+        W.one.forEach((s) => { g.fillStyle = '#5ff5ff'; g.shadowColor = '#5ff5ff'; g.shadowBlur = 14; rr(s.x, s.y, s.w, 13, 6); g.fill(); g.shadowBlur = 0; g.fillStyle = '#2b7bd6'; g.fillRect(s.x + 10, s.y + 8, s.w - 20, 5); });
+        W.coins.forEach((o) => { if (o.got) return; const q = Math.abs(Math.cos(time * 3 + o.x)) * 0.7 + 0.3; g.fillStyle = '#FFC93C'; g.strokeStyle = '#8a5b00'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(o.x, o.y, 11 * q, 12, 0, 0, 7); g.fill(); g.stroke(); });
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        W.blocks.forEach((b) => {
+          if (b.x > cam + VW || b.x + 70 < cam) return; const y = b.y - Math.sin(b.t / 0.18 * Math.PI) * 12, live = b.i === cur && !b.off && !b.done;
+          g.globalAlpha = b.off ? 0.4 : 1; if (live) { g.shadowColor = '#5ff5ff'; g.shadowBlur = 12 + Math.sin(time * 5) * 6; }
+          g.fillStyle = b.done ? '#2FBF71' : b.off ? '#8a93b5' : '#fff'; rr(b.x, y, b.w, b.h, 14); g.fill(); g.shadowBlur = 0; g.strokeStyle = b.done ? '#0d5c33' : '#E0218A'; g.lineWidth = 4; g.stroke();
+          g.fillStyle = b.done ? '#fff' : '#1F2A55'; const m = vis(b.ch) !== b.ch, low = /[\u0E38\u0E39]/.test(b.ch); g.font = m ? "500 62px 'Mitr'" : "500 42px 'Mitr'"; g.fillText(vis(b.ch), b.x + b.w / 2, y + b.h / 2 + (m ? (low ? -7 : 15) : 3)); g.globalAlpha = 1;
+        });
+        W.gates.forEach((q) => { g.fillStyle = '#c9d3ee'; g.fillRect(q.x - 5, GY - 10, q.w + 10, 10); if (q.open >= 1) return; const top = GY * q.open; for (let k = 0; k < 3; k++) { g.fillStyle = ['#FF4FA3', '#fff', '#FF4FA3'][k]; g.globalAlpha = 0.65 + Math.sin(time * 11 + k) * 0.25; g.fillRect(q.x + k * 8, top, 5, GY - top - 8); } g.globalAlpha = 1; if (!q.open) { g.font = '34px sans-serif'; g.fillText('🔒', q.x + 11, GY - 110); } });
+        W.foes.forEach((f) => { if (!f.dead) bug(f); });
+        const ry = P.won ? -Math.pow(P.won, 2) * 520 : 0; g.fillStyle = '#c9d3ee'; g.fillRect(W.goal - 45, GY - 12, 110, 12);
+        g.save(); g.translate(W.goal + 10, GY - 62 + ry); g.rotate(-Math.PI / 4); g.font = '96px sans-serif'; g.fillText('🚀', 0, 0); g.restore();
+        if (!P.won) hero();
+        bits.forEach((b) => { g.fillStyle = b.col; g.globalAlpha = Math.min(1, b.t * 2); g.fillRect(b.x - 4, b.y - 4, 8, 8); }); g.globalAlpha = 1;
+      }
+      c.loop((dt) => { acc += dt; while (acc >= 1 / 120) { step(1 / 120); acc -= 1 / 120; } draw(); });
+    };
+  }
+
+  const help = (t) => `<span>${t} · <span class="key">←</span> <span class="key">→</span> เดิน <span class="key">เว้นวรรค</span> กระโดด</span>`;
+  const names = ['พยัญชนะต้น', 'ตัวสะกด', 'สระ', 'ไม้เอก ไม้โท', 'คำยาว'];
+  KIT.levels({
+    title: 'Cyber Runner เติมคำไทย', grade: 'ป.1–ป.3', subject: 'ภาษาไทย', topic: 'เติมคำจากภาพ',
+    icon: '🤖🔤', color: '#C2187A', soft: '#FCE1F0',
+    pics: [['👀', 'ดูภาพ'], ['🤖', 'วิ่งไป'], ['🔤', 'โหม่งตัวอักษร'], ['🚀', 'ขึ้นจรวด']],
+    howto: ['กด <span class="key">←</span> <span class="key">→</span> เดิน และ <span class="key">เว้นวรรค</span> หรือ <span class="key">↑</span> กระโดด', 'ดูภาพกับคำด้านบน แล้วกระโดดโหม่งตัวอักษรที่หายไป ประตูจะเปิด', 'กระโดดเหยียบไวรัสได้ แต่อย่าเดินชน และระวังหลุม'],
+    lesson: 'คำไทยหนึ่งคำประกอบด้วย <b>พยัญชนะต้น</b> <b>สระ</b> และบางคำมี <b>ตัวสะกด</b> หรือ <b>วรรณยุกต์</b> ถ้าขาดไปหรือใส่ผิดตัว ความหมายก็เปลี่ยน',
+    levels: [INITIAL, FINAL, VOWEL, TONE, LONG].map((b, k) => ({ icon: ['🌃', '🌲', '🌇', '🌋', '🌌'][k], name: names[k], skill: ['หนูเติมพยัญชนะต้นได้แล้ว', 'หนูเติมตัวสะกดได้แล้ว', 'หนูเติมสระได้แล้ว', 'หนูเติมวรรณยุกต์ได้แล้ว', 'หนูเติมคำยาว ๆ ได้แล้ว'][k], help: help(['หาตัวหน้าคำ', 'หาตัวสะกด', 'หาสระ', 'หาวรรณยุกต์', 'เติมคำให้ครบ'][k]), run: level(k, b) })),
+  });
+})();
+</script>
+</body>
+</html>
