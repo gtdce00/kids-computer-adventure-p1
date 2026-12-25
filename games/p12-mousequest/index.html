@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นักผจญภัยเมาส์ 10 ด่าน</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .th{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);line-height:1;font-size:64px;width:96px;height:96px;padding:0;touch-action:manipulation}
+  .th.poof{animation:poof .35s forwards;pointer-events:none}
+  @keyframes poof{to{scale:1.7;opacity:0}}
+  @keyframes bob{50%{translate:0 -10px}}
+  .bob{animation:bob 2.6s ease-in-out infinite}
+  .seed{border-radius:50%;background:#fff;border:3px dashed #8fb878}
+  .seed.on{background:#FFF3CC;border:3px solid var(--sun);animation:pop .4s}
+  .target{border-radius:50%;border:3px solid var(--ink);background:radial-gradient(circle,#FF5C5C 0 24%,#fff 25% 48%,#FF5C5C 49% 72%,#fff 73%)}
+  .lvcard .sea{background:linear-gradient(#9FE0FF,#2C8FD6)}
+  .egg.crack{animation:shake .3s}
+  .menu{position:absolute;z-index:6;background:#fff;border:var(--b);border-radius:14px;box-shadow:var(--pop);padding:6px;display:grid;gap:4px}
+  .menu button{padding:10px 20px;border-radius:10px;font-size:20px;text-align:left;white-space:nowrap}
+  .menu button:hover{background:var(--sun)}
+  .zoo{display:grid;grid-template-columns:repeat(6,1fr);height:100%;align-items:center;justify-items:center;padding:12px}
+  .pet{font-size:64px;line-height:1.1;cursor:grab;touch-action:none;z-index:2}
+  .pet.dragging{z-index:5;cursor:grabbing}
+  .home{width:min(120px,92%);height:120px;border-radius:24px;border:3px dashed var(--ink);background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:58px;line-height:1}
+  .home.hover{background:var(--sun)}.home.full{border-style:solid;background:var(--ok-soft);font-size:38px}
+  .trail{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+  .scroller{position:absolute;inset:0;overflow-y:scroll;touch-action:pan-y}
+  .deep{position:relative;height:3000px;background:linear-gradient(#BFEAFF 0 6%,#5CC3F2 7%,#1E78BF 45%,#0D2E63 80%,#081C40)}
+  .deep .mark{position:absolute;left:16px;color:#fff;font:700 18px/1 'Mali';text-shadow:0 1px 3px #0008}
+  .task{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:120px}
+  .task button,.task .pet,.task .home{font-size:104px;line-height:1.1}
+  .task .home{width:180px;height:180px}
+  .mb{animation:mbl 1s infinite}.mw{animation:mwh 1s infinite}
+  @keyframes mbl{50%{opacity:.15}}@keyframes mwh{50%{transform:translateY(5px)}}
+</style>
+</head>
+<body>
+<script src="../kit/kit.js"></script>
+<script src="../kit/levels.js"></script>
+<script>
+/* คอมพิวเตอร์ ป.1–ป.2 · ฝึกทักษะการใช้เมาส์ 10 ด่าน — ไม่เก็บข้อมูลผู้เล่น */
+(function () {
+  const { $, $$, shuffle } = KIT;
+  const R = (a, b) => a + Math.random() * (b - a);
+  // ภาพเมาส์ ปุ่มที่ต้องใช้จะกระพริบ
+  const mouse = (m) => {
+    const L = 'M30 4C14 4 6 15 6 30v4h23V4z', Rr = 'M30 4c16 0 24 11 24 26v4H31V4z';
+    return `<svg viewBox="0 0 60 80" aria-hidden="true"><rect x="6" y="4" width="48" height="72" rx="24" fill="#fff"/>
+      ${/left|double|drag/.test(m) ? `<path d="${L}" fill="#FF5C5C" class="mb" ${m === 'double' ? 'style="animation-duration:.4s"' : ''}/>` : ''}${m === 'right' ? `<path d="${Rr}" fill="#FF5C5C" class="mb"/>` : ''}
+      <rect x="6" y="4" width="48" height="72" rx="24" fill="none" stroke="#1F2A55" stroke-width="4"/><path d="M6 34h48M30 4v30" stroke="#1F2A55" stroke-width="3"/>
+      <rect x="25" y="13" width="10" height="16" rx="5" fill="${m === 'wheel' ? '#FF5C5C' : '#D5DEF5'}" stroke="#1F2A55" stroke-width="2.5" class="${m === 'wheel' ? 'mw' : ''}"/></svg>`;
+  };
+  const help = (m, t) => mouse(m) + `<span>${t}</span>`;
+  const thing = (field, tag, cls, x, y, html, label) => { const b = document.createElement(tag); if (tag === 'button') b.type = 'button'; b.className = 'th ' + cls; b.style.left = x + '%'; b.style.top = y + '%'; b.innerHTML = html; if (label) b.setAttribute('aria-label', label); field.appendChild(b); return b; };
+  // ตำแหน่งกระจายไม่ทับกัน (ตาราง 6 x 3)
+  const spots = (n) => shuffle([...Array(18).keys()]).slice(0, n).map((c) => [9 + (c % 6) * 16.4, 18 + Math.floor(c / 6) * 32]);
+
+  function hover(c) {
+    c.goal(10);
+    spots(10).forEach(([x, y], k) => {
+      const b = thing(c.field, 'div', 'seed', x, y, '🌱', 'ต้นอ่อน');
+      const grow = () => { if (b.classList.contains('on')) return; b.classList.add('on'); b.textContent = ['🌸', '🌻', '🌷', '🌹', '🌼'][k % 5]; c.hit(); };
+      c.on(b, 'pointerenter', grow); c.on(b, 'pointerdown', grow);
+    });
+  }
+  function balloons(c) {
+    c.goal(10);
+    spots(10).forEach(([x, y], k) => { const b = thing(c.field, 'button', 'bob', x, y, '🎈', 'ลูกโป่ง'); b.style.animationDelay = -k * 0.35 + 's'; b.style.filter = `hue-rotate(${k * 47}deg)`; c.on(b, 'click', () => { b.classList.remove('bob'); b.classList.add('poof'); c.hit(); }, { once: true }); });
+  }
+  function targets(c) {
+    const sizes = [130, 115, 100, 90, 80, 70, 62, 55, 48, 42]; let i = 0; c.goal(sizes.length);
+    const next = () => {
+      const b = thing(c.field, 'button', 'target', R(12, 88), R(22, 78), '', 'เป้า'); b.style.width = b.style.height = sizes[i] + 'px';
+      c.on(b, 'click', () => { b.classList.add('poof'); i++; c.hit(); if (i < sizes.length) c.later(next, 250); }, { once: true });
+    };
+    c.on(c.field, 'click', (e) => { if (e.target === c.field) c.miss(); }); next();
+  }
+  function fishing(c) {
+    c.goal(8); c.field.classList.add('sea');
+    const fish = [...Array(8)].map((_, k) => {
+      const el = thing(c.field, 'button', '', 0, 12 + k * 10.8, ['🐠', '🐟', '🐡', '🐙'][k % 4], 'ปลา'), f = { el, x: R(5, 95), v: R(6, 11) * (k % 2 ? 1 : -1) };
+      el.style.fontSize = '58px'; if (f.v > 0) el.style.scale = '-1 1';
+      c.on(el, 'pointerdown', (e) => { if (e.button) return; f.got = true; el.classList.add('poof'); c.hit(); }, { once: true });
+      return f;
+    });
+    c.on(c.field, 'pointerdown', (e) => { if (e.target === c.field) c.miss(); });
+    c.loop((dt) => fish.forEach((f) => { if (f.got) return; f.x += f.v * dt; if (f.x > 106) f.x = -6; if (f.x < -6) f.x = 106; f.el.style.left = f.x + '%'; }));
+  }
+  function eggs(c) {
+    c.goal(8);
+    spots(8).forEach(([x, y], k) => {
+      const b = thing(c.field, 'button', 'egg', x, y, '🥚', 'ไข่'); let ok = false;
+      c.on(b, 'click', () => { if (ok) return; KIT.sfx.step(); b.classList.remove('crack'); void b.offsetWidth; b.classList.add('crack'); });
+      c.on(b, 'dblclick', () => { if (ok) return; ok = true; b.textContent = ['🐥', '🐢', '🐣', '🐍', '🐥', '🐊', '🐧', '🦆'][k]; c.hit(); });
+    });
+  }
+  function chests(c) {
+    c.goal(6); const prize = shuffle(['💎', '👑', '🍭', '🧸', '🚗', '🎂']); let menu = null;
+    const close = () => { if (menu) menu.remove(); menu = null; };
+    c.on(c.field, 'contextmenu', (e) => { e.preventDefault(); });
+    c.on(c.field, 'click', (e) => { if (e.target === c.field) close(); });
+    [[17, 28], [50, 28], [83, 28], [17, 74], [50, 74], [83, 74]].forEach(([x, y], k) => {
+      const b = thing(c.field, 'button', 'box', x, y, '🎁', 'กล่องของขวัญ'); let open = false; b.style.fontSize = '76px';
+      c.on(b, 'click', () => { if (!open && !menu) c.miss('ลองกด <b>ปุ่มขวา</b> ของเมาส์นะ'); });
+      c.on(b, 'contextmenu', (e) => {
+        e.preventDefault(); if (open) return; close(); KIT.sfx.tap();
+        menu = document.createElement('div'); menu.className = 'menu'; menu.innerHTML = '<button data-a="1">🔓 เปิด</button><button>❌ ปิด</button>';
+        c.field.appendChild(menu);
+        const f = c.field.getBoundingClientRect(), r = b.getBoundingClientRect();
+        menu.style.left = Math.min(r.left - f.left + 70, f.width - menu.offsetWidth - 12) + 'px'; menu.style.top = Math.min(r.top - f.top + 40, f.height - menu.offsetHeight - 12) + 'px';
+        const [yes, no] = $$('button', menu);
+        c.on(yes, 'click', () => { close(); open = true; b.textContent = prize[k]; b.classList.add('bob'); c.hit(); }); c.on(no, 'click', close);
+      });
+    });
+  }
+  const PAIRS = [['🐟', '🌊', 'ปลา'], ['🐝', '🌻', 'ผึ้ง'], ['🐵', '🍌', 'ลิง'], ['🐰', '🥕', 'กระต่าย'], ['🐶', '🦴', 'หมา'], ['🐭', '🧀', 'หนู'], ['🐦', '🌳', 'นก'], ['👶', '🍼', 'เด็กทารก']];
+  function zoo(c) {
+    const p = shuffle(PAIRS).slice(0, 6); c.goal(6);
+    c.field.innerHTML = `<div class="zoo">${shuffle(p).map(([a, , n]) => `<div class="pet" data-p="${a}" role="img" aria-label="${n}">${a}</div>`).join('')}${shuffle(p).map(([a, h]) => `<div class="home" data-drop="${a}">${h}</div>`).join('')}</div>`;
+    $$('.pet', c.field).forEach((el) => KIT.draggable(el, (t) => {
+      if (c.done) return;
+      if (t.dataset.drop === el.dataset.p) { t.textContent = t.textContent + el.dataset.p; t.classList.add('full'); t.removeAttribute('data-drop'); el.style.visibility = 'hidden'; c.hit(); } else c.miss('ยังไม่ใช่คู่กัน ลองช่องอื่นนะ');
+    }, () => c.miss('กดปุ่มซ้าย <b>ค้างไว้</b> แล้วลากไป')));
+  }
+  // เลื่อนเมาส์ตามทาง: ออกนอกทางผึ้งจะรอที่เดิม ให้กลับมารับ
+  function trail(c) {
+    const ways = [['M60 200H940', 90], ['M60 90C300 90 260 320 500 320S700 90 940 90', 74], ['M60 330C60 40 330 40 330 200S600 360 600 200S700 50 940 60', 58], ['M60 70H860Q920 70 920 135T860 200H140Q80 200 80 265T140 330H940', 46]]; let w = 0; c.goal(ways.length);
+    const next = () => {
+      const [d, wd] = ways[w];
+      c.field.innerHTML = `<svg class="trail" viewBox="0 0 1000 400"><path d="${d}" fill="none" stroke="#1F2A55" stroke-width="${wd + 8}" stroke-linecap="round" stroke-linejoin="round"/><path class="way" d="${d}" fill="none" stroke="#FFF3CC" stroke-width="${wd}" stroke-linecap="round" stroke-linejoin="round"/><path class="did" d="${d}" fill="none" stroke="#2FBF71" stroke-width="12" stroke-linecap="round"/><text class="goal" font-size="60" text-anchor="middle" dominant-baseline="central">🌻</text><text class="bee" font-size="52" text-anchor="middle" dominant-baseline="central">🐝</text></svg>`;
+      const svg = $('svg', c.field), way = $('.way', svg), did = $('.did', svg), bee = $('.bee', svg), len = way.getTotalLength(), N = 240;
+      const pts = [...Array(N + 1)].map((_, k) => { const q = way.getPointAtLength(len * k / N); return [q.x, q.y]; });
+      let p = 0, on = false, over = false;
+      const put = (el, q) => { el.setAttribute('x', q[0]); el.setAttribute('y', q[1]); };
+      put(bee, pts[0]); put($('.goal', svg), pts[N]); did.style.strokeDasharray = len; did.style.strokeDashoffset = len;
+      c.on(svg, 'pointermove', (e) => {
+        if (over) return;
+        const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+        let best = p, bd = 1e9;
+        for (let k = Math.max(0, p - 6); k <= Math.min(N, p + 26); k++) { const dd = Math.hypot(pts[k][0] - q.x, pts[k][1] - q.y); if (dd < bd) { bd = dd; best = k; } }
+        if (bd <= wd / 2 + 6) { if (!on) { on = true; KIT.sfx.step(); } p = Math.max(p, best); put(bee, [q.x, q.y]); did.style.strokeDashoffset = len * (1 - p / N); if (p >= N - 3) { over = true; w++; c.hit(); if (w < ways.length) c.later(next, 700); } }
+        else if (on) { on = false; put(bee, pts[p]); c.miss('ออกนอกทางแล้ว กลับไปรับผึ้งนะ'); }
+      });
+    };
+    next();
+  }
+  function dive(c) {
+    const a = shuffle(['🐙', '🐠', '🦀', '🐳', '🐢', '🦑', '🐬', '🐡']); c.goal(8);
+    c.field.innerHTML = `<div class="scroller" tabindex="0" aria-label="ทะเล เลื่อนลงได้"><div class="deep"><div class="th" style="left:50%;top:60px;font-size:80px">⛵</div>${a.map((e, k) => `<button class="th bob" style="left:${R(14, 86)}%;top:${400 + k * 335}px">${e}</button>`).join('')}${[0, 1, 2, 3, 4].map((k) => `<span class="mark" style="top:${300 + k * 620}px">ลึก ${(k + 1) * 10} เมตร</span>`).join('')}</div></div>`;
+    $$('.deep button', c.field).forEach((b) => c.on(b, 'click', () => { b.classList.remove('bob'); b.classList.add('poof'); c.hit(); }, { once: true }));
+  }
+  function mix(c) {
+    const base = ['left', 'double', 'right', 'drag']; const q = shuffle(base).concat(shuffle(base), shuffle(base)); let i = 0; c.goal(q.length);
+    c.on(c.field, 'contextmenu', (e) => e.preventDefault());
+    const next = () => {
+      const m = q[i]; let ok = false;
+      const good = (el, h) => { if (ok) return; ok = true; if (el) { el.innerHTML = h; el.classList.add('bob'); } i++; c.hit(); if (i < q.length) c.later(next, 800); };
+      if (m === 'drag') {
+        const p = shuffle(PAIRS)[0]; c.tell(help('drag', '<b>ลาก</b> ไปวางในช่อง'));
+        c.field.innerHTML = `<div class="task" data-m="drag"><div class="pet">${p[0]}</div><div class="home" data-drop="x">${p[1]}</div></div>`;
+        const pet = $('.pet', c.field); KIT.draggable(pet, (t) => { pet.style.visibility = 'hidden'; good(t, p[0]); }, () => c.miss('กดค้างไว้ แล้วลากไปนะ')); return;
+      }
+      const T = { left: ['<b>คลิก</b> 1 ครั้ง', '🎈', '💥'], double: ['<b>ดับเบิลคลิก</b> กดเร็ว ๆ 2 ครั้ง', '🥚', '🐥'], right: ['<b>คลิกขวา</b>', '🎁', '👑'] }[m];
+      c.tell(help(m, T[0])); c.field.innerHTML = `<div class="task" data-m="${m}"><button>${T[1]}</button></div>`; const b = $('button', c.field);
+      if (m === 'left') { c.on(b, 'click', () => good(b, T[2])); c.on(b, 'contextmenu', () => { if (!ok) c.miss('ใช้ <b>ปุ่มซ้าย</b> นะ'); }); }
+      if (m === 'double') { c.on(b, 'dblclick', () => good(b, T[2])); c.on(b, 'contextmenu', () => { if (!ok) c.miss('ใช้ <b>ปุ่มซ้าย</b> นะ'); }); }
+      if (m === 'right') { c.on(b, 'contextmenu', () => good(b, T[2])); c.on(b, 'click', () => { if (!ok) c.miss('ใช้ <b>ปุ่มขวา</b> นะ'); }); }
+    };
+    next();
+  }
+
+  KIT.levels({
+    title: 'นักผจญภัยเมาส์ 10 ด่าน', grade: 'ป.1–ป.2', subject: 'คอมพิวเตอร์', topic: 'ฝึกทักษะการใช้เมาส์',
+    icon: '🖱️🗺️', color: '#1F9D5B', soft: '#DDF6E8',
+    pics: [['🖱️', 'จับเมาส์'], ['👀', 'ดูปุ่มที่กระพริบ'], ['⭐', 'เก็บดาว']],
+    howto: ['วางฝ่ามือบนเมาส์ นิ้วชี้อยู่ปุ่มซ้าย นิ้วกลางอยู่ปุ่มขวา', 'ดูภาพเมาส์ ปุ่มสีแดงคือปุ่มที่ต้องใช้'],
+    lesson: '<b>คลิก</b> = กดปุ่มซ้าย 1 ครั้ง · <b>ดับเบิลคลิก</b> = กดปุ่มซ้ายเร็ว ๆ 2 ครั้ง · <b>คลิกขวา</b> = กดปุ่มขวา · <b>ลาก</b> = กดปุ่มซ้ายค้างแล้วเลื่อน · <b>ล้อเลื่อน</b> = หมุนเพื่อเลื่อนหน้าจอ',
+    levels: [
+      { icon: '🌱', name: 'ชี้ให้ดอกไม้บาน', skill: 'หนูเลื่อนเมาส์ไปชี้ได้แล้ว', help: help('move', '<b>เลื่อนเมาส์</b> ไปชี้ต้นอ่อน ไม่ต้องกด'), run: hover },
+      { icon: '🎈', name: 'เจาะลูกโป่ง', skill: 'หนูคลิกเป็นแล้ว', help: help('left', '<b>คลิก</b> ปุ่มซ้าย 1 ครั้งที่ลูกโป่ง'), run: balloons },
+      { icon: '🎯', name: 'เป้าเล็กลงเรื่อย ๆ', skill: 'หนูคลิกเป้าเล็ก ๆ ได้แม่นแล้ว', help: help('left', '<b>คลิก</b> ให้โดนเป้า เป้าจะเล็กลงทีละนิด'), run: targets },
+      { icon: '🐠', name: 'จับปลาว่ายน้ำ', skill: 'หนูคลิกของที่เคลื่อนที่ได้แล้ว', help: help('left', 'ปลาว่ายไปมา เล็งแล้ว <b>คลิก</b>'), run: fishing },
+      { icon: '🥚', name: 'ดับเบิลคลิกฟักไข่', skill: 'หนูดับเบิลคลิกเป็นแล้ว', help: help('double', '<b>ดับเบิลคลิก</b> กดปุ่มซ้ายเร็ว ๆ 2 ครั้ง'), run: eggs },
+      { icon: '🎁', name: 'คลิกขวาเปิดกล่อง', skill: 'หนูคลิกขวาแล้วเลือกคำสั่งได้แล้ว', help: help('right', '<b>คลิกขวา</b> ที่กล่อง แล้วคลิก 🔓 เปิด'), run: chests },
+      { icon: '🐰', name: 'ลากไปหาคู่', skill: 'หนูลากและวางเป็นแล้ว', help: help('drag', '<b>กดค้าง ลาก</b> ไปหาของที่คู่กัน แล้วปล่อย'), run: zoo },
+      { icon: '🐝', name: 'พาผึ้งเดินทาง', skill: 'หนูบังคับเมาส์ตามทางแคบได้แล้ว', help: help('move', '<b>เลื่อนเมาส์</b> พาผึ้งไปหาดอกไม้ อย่าออกนอกทาง'), run: trail },
+      { icon: '🐳', name: 'หมุนล้อดำน้ำ', skill: 'หนูใช้ล้อเลื่อนเป็นแล้ว', help: help('wheel', '<b>หมุนล้อเลื่อน</b> ลงใต้ทะเล เจอสัตว์แล้วคลิก'), run: dive },
+      { icon: '🏆', name: 'รวมพลังเมาส์', skill: 'หนูใช้เมาส์ได้ครบทุกแบบแล้ว', help: '', run: mix },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

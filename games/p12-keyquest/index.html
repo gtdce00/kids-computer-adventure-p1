@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นักผจญภัยแป้นพิมพ์ 10 ด่าน</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .lvcard .lvfield{height:auto}
+  .ar{font:700 30px/1 'Segoe UI',Arial,sans-serif;letter-spacing:4px}
+  .play{position:relative;height:clamp(210px,34vh,320px);overflow:hidden}
+  .kb{display:grid;gap:5px;padding:9px;background:#C9D3EE;border-top:3px solid var(--ink)}
+  .kr{display:flex;gap:5px}
+  .ky{flex:1 1 0;height:clamp(36px,5.6vh,48px);border-radius:9px;background:#fff;border:2px solid var(--ink);border-bottom:6px solid var(--f,#8a94b8);display:flex;align-items:center;justify-content:center;gap:7px;font:600 17px/1 'Mitr';padding:0 2px;white-space:nowrap;touch-action:manipulation;overflow:hidden}
+  .ky .t{color:#B3245A}
+  .ky.want{background:var(--sun);animation:kw .8s infinite}
+  .ky.down{background:var(--ok);color:#fff;transform:translateY(3px)}.ky.down .t{color:#fff}
+  .ky.bad{background:var(--no);color:#fff}
+  @keyframes kw{50%{box-shadow:0 0 0 5px var(--no)}}
+  @media (max-width:640px){.ky{font-size:12px;gap:2px}.ky .x{display:none}.kb,.kr{gap:3px}}
+  .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+  .big{font:500 104px/1.25 'Mitr'}
+  .cap{display:inline-grid;place-items:center;min-width:130px;height:130px;padding:0 24px;border-radius:26px;background:#fff;border:var(--b);border-bottom-width:12px;font:500 68px/1 'Mitr'}
+  .cap.ok{background:var(--ok-soft)}.cap.sm{min-width:62px;height:76px;font-size:38px;padding:0 10px;border-radius:16px;border-bottom-width:7px}.cap.cur{background:var(--sun)}
+  .sp{position:absolute;line-height:1;transform:translate(-50%,-50%);display:grid;place-items:center}
+  .pond{background:linear-gradient(#9FE0FF,#4FB2E3)}
+  .sky{background:linear-gradient(#CDEBFF 0 78%,#A9DB8B 78%)}
+  .grid{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(4,1fr);height:100%;background:#CFEFB8}
+  .grid div{display:grid;place-items:center;font-size:clamp(28px,5vh,44px);line-height:1;border:1px solid #b6dd9a}
+  .line{font-size:52px;line-height:1.3;min-height:70px;letter-spacing:6px;padding:0 20px;border-radius:16px;background:#fff;border:var(--b);white-space:nowrap}
+  .line .cur{display:inline-block;width:5px;height:50px;background:var(--no);vertical-align:middle;animation:bl 1s steps(2) infinite}
+  @keyframes bl{50%{opacity:0}}
+  .bub{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,#D5F0FF 30%,#7CC6FF);border:3px solid var(--ink);font:500 54px/1 'Mitr'}
+  .fing{font-size:20px}.two{display:flex;gap:18px;align-items:center;font:700 40px/1 'Mali'}
+  .road{position:absolute;left:0;right:0;bottom:0;height:62px;background:#5b6484;border-top:5px dashed #fff}
+</style>
+</head>
+<body>
+<script src="../kit/kit.js"></script>
+<script src="../kit/levels.js"></script>
+<script>
+/* คอมพิวเตอร์ ป.1–ป.2 · ฝึกทักษะการใช้แป้นพิมพ์ 10 ด่าน — ไม่เก็บข้อมูลผู้เล่น
+   อ่านตำแหน่งแป้น (e.code) จึงเล่นได้ทั้งตอนเครื่องตั้งภาษาไทยและอังกฤษ */
+(function () {
+  const { $, $$, shuffle } = KIT;
+  const R = (a, b) => a + Math.random() * (b - a);
+  // [code, อังกฤษ, ไทย(เกษมณี), นิ้ว]
+  const F = { a: ['นิ้วก้อยซ้าย', '#FF6F91'], s: ['นิ้วนางซ้าย', '#FF9F45'], d: ['นิ้วกลางซ้าย', '#E0B400'], f: ['นิ้วชี้ซ้าย', '#2FBF71'], j: ['นิ้วชี้ขวา', '#1FB5B0'], k: ['นิ้วกลางขวา', '#5B8CFF'], l: ['นิ้วนางขวา', '#8B6CFF'], p: ['นิ้วก้อยขวา', '#F06BC9'] };
+  const line = (codes, en, th, fg) => codes.map((c, i) => [c, en[i], th[i], fg[i]]);
+  const letters = (s) => [...s].map((x) => 'Key' + x);
+  const ROWS = [
+    line([...'1234567890'].map((x) => 'Digit' + x).concat('Minus', 'Equal'), '1234567890-=', ['ๅ', '/', '-', 'ภ', 'ถ', 'ุ', 'ึ', 'ค', 'ต', 'จ', 'ข', 'ช'], 'asdffjjklppp'),
+    line(letters('QWERTYUIOP').concat('BracketLeft', 'BracketRight'), 'QWERTYUIOP[]', ['ๆ', 'ไ', 'ำ', 'พ', 'ะ', 'ั', 'ี', 'ร', 'น', 'ย', 'บ', 'ล'], 'asdffjjklppp'),
+    line(letters('ASDFGHJKL').concat('Semicolon', 'Quote'), "ASDFGHJKL;'", ['ฟ', 'ห', 'ก', 'ด', 'เ', '้', '่', 'า', 'ส', 'ว', 'ง'], 'asdffjjklpp'),
+    line(letters('ZXCVBNM').concat('Comma', 'Period', 'Slash'), 'ZXCVBNM,./', ['ผ', 'ป', 'แ', 'อ', 'ิ', 'ื', 'ท', 'ม', 'ใ', 'ฝ'], 'asdffjjklp'),
+  ];
+  const KEY = {}, TH = {}; ROWS.flat().forEach((k) => { KEY[k[0]] = k; TH[k[2]] = k[0]; });
+  const vis = (t) => (/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(t) ? '\u25CC' + t : t);
+  const NAME = { Space: 'เว้นวรรค', Enter: 'Enter ↵', Backspace: '⌫ ลบ', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓' };
+  const wide = (c, t, g) => `<button type="button" tabindex="-1" class="ky" data-c="${c}" style="flex-grow:${g}">${t}</button>`;
+  const kr = (r) => r.map(([c, e, t, f]) => `<button type="button" tabindex="-1" class="ky" data-c="${c}" style="--f:${F[f][1]}"><span class="${/[A-Z0-9]/.test(e) ? '' : 'x'}">${e}</span><span class="t">${vis(t)}</span></button>`).join('');
+  const board = () => `<div class="kb" aria-label="ภาพแป้นพิมพ์">
+    <div class="kr">${kr(ROWS[0])}${wide('Backspace', '⌫ ลบ', 1.9)}</div><div class="kr">${wide('Tab', 'Tab', 1.4)}${kr(ROWS[1])}</div>
+    <div class="kr">${wide('CapsLock', 'Caps', 1.6)}${kr(ROWS[2])}${wide('Enter', 'Enter ↵', 1.9)}</div><div class="kr">${wide('ShiftLeft', '⇧ Shift', 2.1)}${kr(ROWS[3])}${wide('ShiftRight', '⇧ Shift', 2.1)}</div>
+    <div class="kr"><span style="flex:3"></span>${wide('Space', 'เว้นวรรค (Spacebar)', 6)}<span style="flex:.6"></span>${['ArrowLeft', 'ArrowUp', 'ArrowDown', 'ArrowRight'].map((c) => wide(c, NAME[c], 1)).join('')}</div></div>`;
+
+  /* วางสนาม + แป้นพิมพ์ · press(code, shift, repeat) */
+  function setup(c, press, cls) {
+    c.field.innerHTML = `<div class="play ${cls || ''}"></div>${board()}`;
+    const k = (code) => $(`.ky[data-c="${code}"]`, c.field);
+    let touchShift = false;
+    const norm = (code) => (/^Numpad\d$/.test(code) ? 'Digit' + code[6] : code === 'NumpadEnter' ? 'Enter' : code);
+    c.on(window, 'keydown', (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      const code = norm(e.code), el = k(code); if (!el || code === 'Tab') return;
+      e.preventDefault(); el.classList.add('down'); press(code, e.shiftKey, e.repeat);
+    });
+    window.addEventListener('keyup', (e) => { const el = k(norm(e.code)); if (el) el.classList.remove('down'); });
+    // จอสัมผัสแตะแป้นบนจอได้ ส่วนเมาส์คลิกไม่ได้ เพื่อให้ฝึกกับแป้นพิมพ์จริง
+    $$('.ky', c.field).forEach((el) => c.on(el, 'pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return c.miss('กดที่ <b>แป้นพิมพ์จริง</b> บนโต๊ะนะ');
+      const code = el.dataset.c; if (/^Shift/.test(code)) { touchShift = true; el.classList.add('down'); return; }
+      press(code, touchShift, false); touchShift = false; $$('.ky.down', c.field).forEach((x) => x.classList.remove('down'));
+    }));
+    return {
+      play: $('.play', c.field),
+      want(...codes) { $$('.ky.want', c.field).forEach((x) => x.classList.remove('want')); codes.forEach((x) => k(x) && k(x).classList.add('want')); },
+      bad(code) { const el = k(code); if (el) { el.classList.add('bad'); setTimeout(() => el.classList.remove('bad'), 350); } },
+    };
+  }
+  const isShift = (c) => c === 'ShiftLeft' || c === 'ShiftRight';
+
+  function frog(c) {
+    let i = 0; c.goal(10); const x = (n) => 6 + n * 8.8;
+    const s = setup(c, (code, sh, rep) => {
+      if (rep || i >= 10) return; if (code !== 'Space') { s.bad(code); return c.miss('กดแป้นยาว ๆ <b>เว้นวรรค</b> นะ'); }
+      i++; const f = $('.frog', s.play); f.style.left = x(i) + '%'; f.animate([{ translate: '0 0' }, { translate: '0 -90px' }, { translate: '0 0' }], { duration: 320 }); c.hit();
+    }, 'pond');
+    s.play.innerHTML = [...Array(11)].map((_, n) => `<span class="sp" style="left:${x(n)}%;top:72%;width:74px;height:28px;border-radius:50%;background:#4FAE57;border:3px solid #2b6b33"></span>`).join('') + `<span class="sp" style="left:${x(10)}%;top:26%;font-size:56px">👑</span><span class="sp frog" style="left:${x(0)}%;top:60%;font-size:60px;transition:left .32s">🐸</span>`;
+    s.want('Space');
+  }
+  function basket(c) {
+    let lane = 2, cur = null; c.goal(8); const x = (n) => 14 + n * 18;
+    const s = setup(c, (code) => {
+      if (code === 'ArrowLeft') lane = Math.max(0, lane - 1); else if (code === 'ArrowRight') lane = Math.min(4, lane + 1); else { s.bad(code); return c.miss('ใช้แป้นลูกศร <b>← →</b> นะ'); }
+      KIT.sfx.step(); b.style.left = x(lane) + '%'; b.dataset.lane = lane;
+    }, 'sky');
+    s.play.innerHTML = `<span class="sp bk" data-lane="2" style="left:${x(2)}%;top:84%;font-size:76px;transition:left .12s">🧺</span>`; const b = $('.bk', s.play); s.want('ArrowLeft', 'ArrowRight');
+    const drop = () => { const el = document.createElement('span'); el.className = 'sp fr'; el.style.fontSize = '54px'; el.textContent = shuffle(['🍎', '🍊', '🍓', '🍋', '🍐'])[0]; let l; do { l = Math.floor(R(0, 5)); } while (cur && l === cur.l); cur = { el, l, y: -8 }; el.dataset.lane = l; el.style.left = x(l) + '%'; s.play.appendChild(el); };
+    drop();
+    c.loop((dt) => { cur.y += 23 * dt; cur.el.style.top = cur.y + '%'; if (cur.y > 74) { const ok = cur.l === lane; cur.el.remove(); if (ok) c.hit(); else c.miss('เกือบแล้ว! เลื่อนตะกร้าไปรอใต้ผลไม้'); if (!c.done) drop(); } });
+  }
+  function walk(c) {
+    const W = 9, H = 4; let x = 0, y = 0; const at = (a, b) => b * W + a;
+    const rocks = new Set([at(2, 1), at(4, 2), at(6, 1), at(7, 3)]);
+    const stars = new Set(shuffle([...Array(W * H).keys()].filter((k) => k && !rocks.has(k))).slice(0, 7)); c.goal(7);
+    const MV = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const s = setup(c, (code) => {
+      const m = MV[code]; if (!m) { s.bad(code); return c.miss('ใช้แป้นลูกศร <b>← ↑ ↓ →</b> นะ'); }
+      const a = x + m[0], b = y + m[1]; if (a < 0 || b < 0 || a >= W || b >= H || rocks.has(at(a, b))) return KIT.sfx.no();
+      x = a; y = b; if (stars.delete(at(x, y))) c.hit(); else KIT.sfx.step(); draw();
+    });
+    const draw = () => { s.play.innerHTML = `<div class="grid">${[...Array(W * H)].map((_, k) => `<div data-k="${k}">${k === at(x, y) ? '🤖' : rocks.has(k) ? '🌲' : stars.has(k) ? '⭐' : ''}</div>`).join('')}</div>`; };
+    draw(); s.want(...Object.keys(MV));
+  }
+  function fix(c) {
+    let r = 0, goal, now, start, lock; c.goal(6); const E = ['🐶', '🐱', '🐰', '🐸', '🐷', '🐵'];
+    const s = setup(c, (code, sh, rep) => {
+      if (rep || lock) return; const same = now.join() === goal.join();
+      if (code === 'Backspace') { if (same) { c.miss('ลบเกินแล้ว! พอเหมือนแบบให้กด <b>Enter</b>'); now = start.slice(); } else { now.pop(); KIT.sfx.step(); } draw(); }
+      else if (code === 'Enter') { if (!same) return c.miss('ยังไม่เหมือนแบบ กด <b>⌫ ลบ</b> ก่อนนะ'); r++; lock = true; s.want(); c.hit(); if (r < 6) c.later(next, 500); }
+      else { s.bad(code); c.miss('ใช้แค่ <b>⌫ ลบ</b> กับ <b>Enter</b> นะ'); }
+    });
+    const next = () => { lock = false; const p = shuffle(E); goal = p.slice(0, 2 + Math.floor(r / 2)); now = goal.concat(Array.from({ length: 1 + r % 3 }, () => '❌')); start = now.slice(); draw(); };
+    const draw = () => { s.play.innerHTML = `<div class="mid"><div class="line" style="background:var(--ok-soft)">✅ ${goal.join('')}</div><div class="line" id="now">${now.join('')}<i class="cur"></i></div></div>`; s.want(now.join() === goal.join() ? 'Enter' : 'Backspace'); };
+    next();
+  }
+  // ถามทีละแป้น ใช้ร่วมกันหลายด่าน
+  function ask(c, list, view, tip, cls) {
+    let i = 0, wrong = 0, lock = false; c.goal(list.length);
+    const s = setup(c, (code, sh, rep) => {
+      if (rep || lock) return; const q = list[i]; if (isShift(code)) { if (!q.shift) return; return; }
+      if (code === q.code && (!q.shift || sh)) { lock = true; wrong = 0; s.want(); const cap = $('.cap', s.play); if (cap) cap.classList.add('ok'); if (q.win) q.win(s.play); i++; c.hit(); if (i < list.length) c.later(show, 420); }
+      else { wrong++; s.bad(code); c.miss(q.shift && code === q.code ? 'กด <b>⇧ Shift ค้างไว้</b> ก่อน แล้วค่อยกดตัวอักษร' : tip(q, code)); if (wrong >= 2) s.want(q.code); }
+    }, cls);
+    const show = () => { lock = false; const q = list[i]; s.play.innerHTML = view(q, i); s.want(...(q.hint === false ? [] : q.shift ? ['ShiftLeft', 'ShiftRight', q.code] : [q.code])); };
+    show();
+  }
+  function numbers(c) {
+    const e = shuffle(['🐥', '🐞', '🍎', '🐟', '🌸', '🚗', '🐸', '🍓', '⭐']);
+    ask(c, shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).map((n, k) => ({ code: 'Digit' + n, n, e: e[k], hint: false })), (q) => `<div class="mid"><div style="font-size:54px;line-height:1.25;max-width:420px">${q.e.repeat(q.n)}</div><div style="font-size:22px">มีกี่อัน กดเลขนั้นเลย</div></div>`, () => 'ลองนับใหม่ทีละอันนะ');
+  }
+  function home(c) {
+    const h = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'];
+    ask(c, shuffle(h).concat(shuffle(h)).map((code) => ({ code })), (q) => { const k = KEY[q.code]; return `<div class="mid"><div class="cap">${vis(k[2])}</div><div class="fing">ใช้ <b style="background:${F[k[3]][1]};color:#1F2A55;padding:2px 12px;border-radius:10px">${F[k[3]][0]}</b></div></div>`; }, () => 'ดูแป้นที่กระพริบสีเหลืองนะ');
+  }
+  function bubbles(c) {
+    const pool = shuffle([...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']); let live = []; c.goal(15); let bad = 0;
+    const s = setup(c, (code, sh, rep) => {
+      if (rep || isShift(code)) return; const k = live.findIndex((b) => 'Key' + b.ch === code);
+      if (k < 0) { s.bad(code); bad++; c.miss('ดูตัวอักษรในฟองก่อนนะ'); if (bad >= 2) s.want(...live.map((b) => 'Key' + b.ch)); return; }
+      const b = live.splice(k, 1)[0]; b.el.animate([{ scale: 1, opacity: 1 }, { scale: 1.6, opacity: 0 }], 220).onfinish = () => b.el.remove(); bad = 0; s.want(); c.hit(); if (!c.done) add(b.x);
+    }, 'pond');
+    const add = (x, y) => { const ch = pool.shift(); if (!ch) return; const el = document.createElement('span'); el.className = 'sp bub'; el.textContent = ch; el.style.left = x + '%'; s.play.appendChild(el); live.push({ el, ch, x, y: y || 125 }); };
+    [20, 50, 80].forEach((x, k) => add(x, 60 + k * 18));
+    c.loop((dt) => live.forEach((b) => { b.y -= 9 * dt; if (b.y < -25) b.y = 125; b.el.style.top = b.y + '%'; }));
+  }
+  function shift(c) {
+    ask(c, shuffle([...'ABDEGHMNRT']).map((ch) => ({ code: 'Key' + ch, ch, shift: true, win: (p) => { $('.cap', p).textContent = ch; } })), (q) => `<div class="mid"><div class="two"><span class="cap" style="font-size:52px">${q.ch.toLowerCase()}</span>➜<span class="big">${q.ch}</span></div><div class="two" style="font-size:22px"><span class="cap sm" style="font-size:22px">⇧ Shift ค้าง</span>+<span class="cap sm">${q.ch}</span></div></div>`, () => 'หาแป้นตัวอักษรที่กระพริบนะ');
+  }
+  const WORDS = [['🐜', 'มด'], ['🐸', 'กบ'], ['🐦', 'นก'], ['🐟', 'ปลา'], ['⭐', 'ดาว'], ['🐮', 'วัว'], ['🐻', 'หมี'], ['🐵', 'ลิง'], ['🐱', 'แมว'], ['🐔', 'ไก่'], ['🥚', 'ไข่'], ['🐢', 'เต่า'], ['🏠', 'บ้าน']];
+  function words(c) {
+    const w = shuffle(WORDS).slice(0, 6).sort((a, b) => a[1].length - b[1].length); const list = [];
+    w.forEach(([e, t]) => [...t].forEach((ch, p) => list.push({ code: TH[ch], e, t, p })));
+    ask(c, list, (q) => `<div class="mid"><div class="two"><span style="font-size:84px">${q.e}</span><span class="big" style="font-size:84px">${q.t}</span></div><div class="row">${[...q.t].map((ch, k) => `<span class="cap sm ${k < q.p ? 'ok' : k === q.p ? 'cur' : ''}">${vis(ch)}</span>`).join('')}</div></div>`, () => 'พิมพ์ตัวที่อยู่ในช่องสีเหลืองนะ');
+  }
+  function race(c) {
+    const L = shuffle(['KeyF', 'KeyJ', 'KeyA', 'KeyK', 'KeyL', 'KeyS']).slice(0, 4), D = shuffle(['Digit1', 'Digit3', 'Digit5', 'Digit8']).slice(0, 3);
+    const list = shuffle(['Space', 'Space', 'Enter', 'Backspace', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].concat(L, D)).map((code) => ({ code, hint: false }));
+    ask(c, list, (q, i) => `<div class="mid" style="bottom:62px"><div class="cap">${NAME[q.code] || KEY[q.code][1] + (/Key/.test(q.code) ? ' ' + vis(KEY[q.code][2]) : '')}</div></div><div class="road"></div><span class="sp" style="left:95%;bottom:-14px;font-size:58px;transform:translate(-50%,-30%)">🏁</span><span class="sp" style="left:${5 + i / list.length * 84}%;bottom:-14px;font-size:58px;transform:translate(-50%,-30%) scaleX(-1)">🚗</span>`, () => 'ดูป้ายใหญ่ แล้วหาแป้นที่เหมือนกัน', 'sky');
+  }
+
+  const t = (h) => `<span>${h}</span>`;
+  KIT.levels({
+    title: 'นักผจญภัยแป้นพิมพ์ 10 ด่าน', grade: 'ป.1–ป.2', subject: 'คอมพิวเตอร์', topic: 'ฝึกทักษะการใช้แป้นพิมพ์',
+    icon: '⌨️🗺️', color: '#4C6FE0', soft: '#DFE8FF',
+    pics: [['👀', 'ดูภาพ'], ['⌨️', 'กดแป้นจริง'], ['⭐', 'เก็บดาว']],
+    howto: ['นั่งหลังตรง วางมือบนแป้นพิมพ์', 'แป้นที่กระพริบสีเหลือง คือแป้นที่ต้องกด'],
+    lesson: '<b>เว้นวรรค</b> = แป้นยาวที่สุด · <b>ลูกศร</b> = เลื่อนซ้าย ขวา ขึ้น ลง · <b>⌫</b> = ลบ · <b>Enter</b> = ตกลง · <b>Shift</b> = กดค้างเพื่อพิมพ์ตัวใหญ่ · วางนิ้วที่แป้นเหย้า <b>ฟ ห ก ด</b> และ <b>◌่ า ส ว</b>',
+    levels: [
+      { icon: '🐸', name: 'กบกระโดด', skill: 'หนูรู้จักแป้นเว้นวรรคแล้ว', help: t('กด <b>เว้นวรรค</b> แป้นที่ยาวที่สุด ให้กบกระโดด'), run: frog },
+      { icon: '🧺', name: 'รับผลไม้', skill: 'หนูใช้ลูกศรซ้ายขวาได้แล้ว', help: t('กด <b class="ar">← →</b> เลื่อนตะกร้าไปรับผลไม้'), run: basket },
+      { icon: '🤖', name: 'หุ่นยนต์เก็บดาว', skill: 'หนูใช้ลูกศรครบ 4 ทิศแล้ว', help: t('กด <b class="ar">← ↑ ↓ →</b> พาหุ่นยนต์ไปเก็บดาว'), run: walk },
+      { icon: '❌', name: 'ลบแล้วส่ง', skill: 'หนูใช้แป้นลบกับ Enter เป็นแล้ว', help: t('กด <b>⌫ ลบ</b> เอา ❌ ออกให้เหมือนแบบ แล้วกด <b>Enter</b>'), run: fix },
+      { icon: '🔢', name: 'นับแล้วกดเลข', skill: 'หนูหาแป้นตัวเลขได้แล้ว', help: t('นับภาพ แล้วกด <b>แป้นตัวเลข</b>'), run: numbers },
+      { icon: '🖐️', name: 'แป้นเหย้า ฟหกด', skill: 'หนูวางนิ้วบนแป้นเหย้าได้แล้ว', help: t('วางนิ้วบน <b>ฟ ห ก ด</b> และ <b>◌่ า ส ว</b> แล้วกดตัวที่เห็น'), run: home },
+      { icon: '🔵', name: 'ฟอง ABC', skill: 'หนูหาแป้น A ถึง Z ได้แล้ว', help: t('กดตัวอักษรที่อยู่ในฟอง ฟองจะแตก'), run: bubbles },
+      { icon: '🔠', name: 'Shift ตัวใหญ่', skill: 'หนูกด 2 แป้นพร้อมกันได้แล้ว', help: t('กด <b>⇧ Shift ค้างไว้</b> แล้วกดตัวอักษร'), run: shift },
+      { icon: '🐱', name: 'พิมพ์คำแรก', skill: 'หนูพิมพ์คำภาษาไทยได้แล้ว', help: t('พิมพ์ทีละตัว จากซ้ายไปขวา'), run: words },
+      { icon: '🏁', name: 'แข่งรถแป้นพิมพ์', skill: 'หนูใช้แป้นพิมพ์ได้ครบแล้ว', help: t('กดแป้นให้ตรงกับป้าย รถจะวิ่งไปถึงเส้นชัย'), run: race },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

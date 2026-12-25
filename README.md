@@ -22,6 +22,8 @@ https://gtdce00.github.io/kids-computer-adventure-p1/ — หน้าห้อ�
 |---|---|---|
 | KIDS COMPUTER ADVENTURE ป.1 | ป.1 | `p1/` (ในเว็บนี้) |
 | ฝึกเมาส์ เก็บผลไม้ใส่ตะกร้า | ป.1 | `games/p1-mouse/` |
+| นักผจญภัยเมาส์ 10 ด่าน | ป.1–ป.2 | `games/p12-mousequest/` (ใช้ `games/kit/levels.js`) |
+| นักผจญภัยแป้นพิมพ์ 10 ด่าน | ป.1–ป.2 | `games/p12-keyquest/` (ใช้ `games/kit/levels.js`) |
 | ฝึกวาดภาพ | ป.1–ป.2 | `games/p12-paint/` |
 | ลากเส้นต่อจุด | ป.1–ป.2 | `games/p1-dots/` |
 | ขับรถตามถนน ฝึกลากเส้น | ป.1–ป.2 | `games/p1-road/` |
